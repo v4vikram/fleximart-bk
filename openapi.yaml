@@ -1,0 +1,287 @@
+openapi: 3.0.3
+info:
+  title: FlexiMart E-Commerce API
+  version: 1.0.0
+  description: |
+    RESTful API specification for the E-Commerce platform.
+    Includes CRUD operations for products, categories, users, cart, wishlist, orders, payments, reviews, and more.
+servers:
+  - url: https://api.example.com
+    description: Production Server
+  - url: http://localhost:5000
+    description: Local Development Server
+
+tags:
+  - name: Products
+  - name: Categories
+  - name: Brands
+  - name: Attributes
+  - name: Media
+  - name: Auth
+  - name: Users
+  - name: Addresses
+  - name: Cart
+  - name: Wishlist
+  - name: Reviews
+  - name: Coupons
+  - name: Shipping
+  - name: Payments
+  - name: Orders
+  - name: Notifications
+  - name: Analytics
+  - name: Utilities
+
+paths:
+  /api/products:
+    get:
+      tags: [Products]
+      summary: List all products
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+          description: Search keyword
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: brand
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: Products list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+
+  /api/products/{id}:
+    get:
+      tags: [Products]
+      summary: Get product by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Product found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+
+  /api/admin/products:
+    post:
+      tags: [Products]
+      summary: Create product (Admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreateInput'
+      responses:
+        '201':
+          description: Product created
+
+  /api/admin/products/{id}:
+    put:
+      tags: [Products]
+      summary: Replace product (Admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreateInput'
+      responses:
+        '200':
+          description: Product replaced
+    patch:
+      tags: [Products]
+      summary: Partially update product (Admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductPartialInput'
+      responses:
+        '200':
+          description: Product updated
+    delete:
+      tags: [Products]
+      summary: Soft delete product (Admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '204':
+          description: Product deleted
+
+  /api/cart:
+    get:
+      tags: [Cart]
+      summary: Get current cart
+      responses:
+        '200':
+          description: Current cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+
+  /api/cart/items:
+    post:
+      tags: [Cart]
+      summary: Add item to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId, qty]
+              properties:
+                productId:
+                  type: string
+                qty:
+                  type: integer
+                variantId:
+                  type: string
+      responses:
+        '201':
+          description: Item added to cart
+
+  /api/orders:
+    post:
+      tags: [Orders]
+      summary: Create order from cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreateInput'
+      responses:
+        '201':
+          description: Order created
+    get:
+      tags: [Orders]
+      summary: Get my orders
+      responses:
+        '200':
+          description: Orders list
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        price: { type: number }
+        salePrice: { type: number }
+        sku: { type: string }
+        stock: { type: integer }
+        images:
+          type: array
+          items: { type: string }
+    ProductCreateInput:
+      type: object
+      required: [title, price, sku]
+      properties:
+        title: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        price: { type: number }
+        salePrice: { type: number }
+        sku: { type: string }
+        brandId: { type: string }
+        categoryIds:
+          type: array
+          items: { type: string }
+        attributes:
+          type: array
+          items:
+            type: object
+            properties:
+              attrId: { type: string }
+              value: { type: string }
+        images:
+          type: array
+          items: { type: string }
+        stock: { type: integer }
+        isActive: { type: boolean }
+    ProductPartialInput:
+      type: object
+      properties:
+        title: { type: string }
+        price: { type: number }
+        stock: { type: integer }
+    Cart:
+      type: object
+      properties:
+        id: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId: { type: string }
+              qty: { type: integer }
+    OrderCreateInput:
+      type: object
+      required: [addressId, paymentMethod]
+      properties:
+        addressId: { type: string }
+        paymentMethod: { type: string, enum: [cod, card, upi] }
+        notes: { type: string }
