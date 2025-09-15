@@ -15,14 +15,13 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      lowercase: true,
-      trim: true,
-      match: [/^\S+@\S+\.\S+$/, "Please use a valid email address"],
+      // trim: true,
+      // match: [/^\S+@\S+\.\S+$/, "Please use a valid email address"],
     },
     password: {
       type: String,
       required: true,
-      minlength: 6,
+      minlength: 5,
       select: false, // never return password by default
     },
     role: {
@@ -49,6 +48,14 @@ const userSchema = new mongoose.Schema(
     isActive: {
       type: Boolean,
       default: true,
+    },
+    agreeToTerms:{
+      type:Boolean,
+      default:false
+    },
+    rememberMe:{
+      type:Boolean,
+      default:false
     },
     resetPasswordToken: String,
     resetPasswordExpires: Date,
